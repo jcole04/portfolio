@@ -1,7 +1,2 @@
-queuply ok height=1086 title=Queuply · Find your place in line
-edge ok height=5747 title=EDGE | Software, AI, Security & Enterprise Networking Solutions
-courtside ok height=3332 title=Courtside — Pickleball Court Rental
 vayora ok height=9372 title=Voyara — The whole journey, booked in one place
-dialup ok height=2442 title=Dial-Up Digital — Full-Service Internet Agency, Est. 1997
-magnificent ok height=4312 title=Magnificent Home Care & Referral Services | Home Care in Citrus Heights, CA
 allianzhc ok height=8577 title=Allianz Home Care -
