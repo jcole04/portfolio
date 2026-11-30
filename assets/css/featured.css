@@ -1,0 +1,398 @@
+/* ==========================================================================
+   Featured (pinned) websites + web-dev focused tweaks
+   ========================================================================== */
+
+/* Hero */
+.st-hero-text p {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.fw-hero-role {
+  color: #fec544;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px !important;
+}
+
+.fw-hero-btns {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 28px 0 24px;
+}
+
+.fw-hero-btns .st-btn {
+  min-width: 160px;
+}
+
+/* Section intro */
+.fw-intro {
+  text-align: center;
+  max-width: 640px;
+  margin: -6px auto 44px;
+  color: #a9adb8;
+}
+
+/* Grid */
+.fw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.fw-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #070d1b;
+  border: 1px solid #161d2d;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.fw-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(254, 197, 68, 0.45);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* Lead card (first pinned project) spans the full row */
+.fw-card--lead {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+
+.fw-card--lead .fw-shot {
+  flex: 0 0 60%;
+}
+
+.fw-card--lead .fw-body {
+  justify-content: center;
+  padding: 36px 40px;
+}
+
+.fw-card--lead .fw-title {
+  font-size: 32px;
+}
+
+/* Browser-style preview */
+.fw-shot {
+  position: relative;
+  display: block;
+  background: #0d1424;
+  border-bottom: 1px solid #161d2d;
+}
+
+.fw-card--lead .fw-shot {
+  border-bottom: 0;
+  border-right: 1px solid #161d2d;
+}
+
+.fw-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  background: #111a2c;
+}
+
+.fw-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2a3346;
+}
+
+.fw-bar i:nth-child(1) { background: #ff5f57; }
+.fw-bar i:nth-child(2) { background: #febc2e; }
+.fw-bar i:nth-child(3) { background: #28c840; }
+
+.fw-url {
+  flex: 1;
+  margin-left: 10px;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: #0a101e;
+  color: #7d8494;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fw-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.fw-card--lead .fw-frame {
+  aspect-ratio: auto;
+  height: calc(100% - 34px);
+  min-height: 380px;
+}
+
+/* Full-page screenshot that scrolls on hover */
+.fw-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: object-position var(--dur, 6s) ease-in-out;
+}
+
+.fw-card:hover .fw-frame img,
+.fw-shot:focus-visible .fw-frame img {
+  object-position: 50% 100%;
+}
+
+#featured .fw-url {
+  margin-right: 82px;
+}
+
+/* Pin badge (sits in the browser bar, top-right) */
+.fw-pin {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 20px;
+  background: #fec544;
+  color: #070d1b;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.fw-pin i {
+  transform: rotate(35deg);
+  font-size: 11px;
+}
+
+/* Text */
+.fw-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 24px 26px 26px;
+}
+
+.fw-num {
+  color: #fec544;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.fw-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: #fdfeff;
+}
+
+.fw-title a:hover {
+  color: #fec544;
+}
+
+.fw-type {
+  font-size: 14px;
+  color: #7d8494;
+  margin-bottom: 12px;
+}
+
+.fw-desc {
+  margin-bottom: 18px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.fw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.fw-tags li {
+  padding: 4px 11px;
+  border: 1px solid #232b3d;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #c3c7d1;
+}
+
+.fw-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: #fec544;
+  align-self: flex-start;
+}
+
+.fw-link i {
+  transition: transform 0.3s ease;
+}
+
+.fw-link:hover {
+  color: #fec544;
+}
+
+.fw-link:hover i {
+  transform: translateX(4px);
+}
+
+/* "More websites" section */
+.fw-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.fw-title--sm {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.fw-grid--3 .fw-body {
+  padding: 18px 20px 20px;
+}
+
+.fw-grid--3 .fw-tags {
+  margin-bottom: 14px;
+}
+
+/* Services icons (Font Awesome) */
+.st-iconbox.st-style1 .st-iconbox-icon i {
+  font-size: 36px;
+  color: #3f4551;
+  transition: color 0.4s ease;
+}
+
+.st-iconbox.st-style1:hover .st-iconbox-icon i {
+  color: #fec544;
+}
+
+.fw-more-intro {
+  text-align: center;
+  max-width: 620px;
+  margin: -6px auto 40px;
+}
+
+/* Small design section */
+.fw-design-intro {
+  text-align: center;
+  max-width: 620px;
+  margin: -6px auto 40px;
+}
+
+.fw-design-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.fw-design-grid .st-portfolio-single {
+  margin: 0;
+}
+
+.fw-design-grid .st-portfolio-single,
+.fw-design-grid .st-portfolio-item,
+.fw-design-grid .st-portfolio-img {
+  height: 100%;
+}
+
+.fw-design-grid .st-portfolio-img img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+/* Responsive */
+@media (max-width: 1199px) {
+  .fw-card--lead .fw-shot {
+    flex-basis: 55%;
+  }
+}
+
+@media (max-width: 1199px) {
+  .fw-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991px) {
+  .fw-grid,
+  .fw-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fw-card--lead {
+    flex-direction: column;
+  }
+
+  .fw-card--lead .fw-shot {
+    flex-basis: auto;
+    border-right: 0;
+    border-bottom: 1px solid #161d2d;
+  }
+
+  .fw-card--lead .fw-frame {
+    aspect-ratio: 16 / 10;
+    height: auto;
+    min-height: 0;
+  }
+
+  .fw-card--lead .fw-body {
+    padding: 24px 26px 26px;
+  }
+
+  .fw-card--lead .fw-title {
+    font-size: 26px;
+  }
+
+  .fw-design-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .fw-design-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fw-hero-btns .st-btn {
+    min-width: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-frame img,
+  .fw-card {
+    transition: none;
+  }
+
+  .fw-card:hover .fw-frame img {
+    object-position: 50% 0;
+  }
+}
