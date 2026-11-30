@@ -1,0 +1,34 @@
+# Temporary: captures preview screenshots of featured sites, then commits them to this branch.
+name: Capture site screenshots
+on:
+  push:
+    branches: ["capture-screenshots"]
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          cd .github/capture
+          npm init -y >/dev/null
+          npm i playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Capture
+        run: cp .github/capture/capture.mjs .github/capture/run.mjs && node .github/capture/run.mjs
+        env:
+          NODE_PATH: .github/capture/node_modules
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add shots
+          git commit -m "Add captured screenshots"
+          git push
