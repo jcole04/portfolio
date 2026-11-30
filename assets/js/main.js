@@ -235,6 +235,13 @@
               setTimeout(function () {
                 $('#st-alert').fadeOut('slow');
               }, 4000);
+            },
+            // Static hosting (GitHub Pages) can't run PHP: fall back to the visitor's email app
+            error: function () {
+              var body = msg + '\n\n' + name + '\n' + email;
+              window.location.href = 'mailto:nebril.jorel@gmail.com?subject=' +
+                encodeURIComponent(subject || 'Website enquiry') + '&body=' + encodeURIComponent(body);
+              $('#st-alert').fadeIn().html('<div class="alert alert-info">Opening your email app to send the message&hellip;</div>');
             }
           });
         } else {
