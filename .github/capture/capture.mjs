@@ -1,7 +1,8 @@
 import { chromium } from 'playwright';
 import fs from 'fs';
 
-const sites = [
+const only = (process.env.ONLY || '').split(',').filter(Boolean);
+const allSites = [
   ['queuply', 'https://queuply.online/'],
   ['edge', 'https://edge.pixelboxmarketing.com/'],
   ['courtside', 'https://courtsidebysp.com/'],
@@ -10,6 +11,23 @@ const sites = [
   ['magnificent', 'https://magnificent.pixelboxmarketing.com/'],
   ['allianzhc', 'https://allianzhc.com/'],
 ];
+const sites = only.length ? allSites.filter(([s]) => only.includes(s)) : allSites;
+
+const killOverlays = async (page) => {
+  await page.keyboard.press('Escape').catch(() => {});
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll('body *')) {
+      const s = getComputedStyle(el);
+      if (s.position === 'fixed') {
+        const r = el.getBoundingClientRect();
+        if (r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9) el.remove();
+      }
+    }
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    document.body.classList.remove('modal-open', 'elementor-popup-modal-open');
+  });
+};
 
 const reveal = `
   .elementor-invisible{visibility:visible!important;opacity:1!important}
@@ -25,7 +43,9 @@ for (const [slug, url] of sites) {
   const page = await ctx.newPage();
   try {
     await page.goto(url, { waitUntil: 'load', timeout: 60000 });
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(7000);
+    await killOverlays(page);
+    await page.waitForTimeout(800);
     // hero / above the fold
     await page.screenshot({ path: `shots/${slug}.png` });
     // walk the page so lazy images + scroll animations load
@@ -37,8 +57,10 @@ for (const [slug, url] of sites) {
     await page.addStyleTag({ content: reveal });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(2000);
+    await killOverlays(page);
+    await page.waitForTimeout(500);
     const full = await page.evaluate(() => document.documentElement.scrollHeight);
-    await page.screenshot({ path: `shots/${slug}-full.png`, fullPage: true, clip: { x: 0, y: 0, width: 1440, height: Math.min(full, 9000) } });
+    await page.screenshot({ path: `shots/${slug}-full.png`, fullPage: true, clip: { x: 0, y: 0, width: 1440, height: Math.min(full, 10000) } });
     log.push(`${slug} ok height=${full} title=${await page.title()}`);
   } catch (e) {
     log.push(`${slug} FAIL ${e.message.split('\n')[0]}`);

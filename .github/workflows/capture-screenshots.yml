@@ -24,7 +24,7 @@ jobs:
       - name: Capture
         run: cp .github/capture/capture.mjs .github/capture/run.mjs && node .github/capture/run.mjs
         env:
-          NODE_PATH: .github/capture/node_modules
+          ONLY: allianzhc,vayora
       - name: Commit screenshots
         run: |
           git config user.name "github-actions[bot]"
