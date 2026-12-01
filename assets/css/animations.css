@@ -1,0 +1,335 @@
+/* ==========================================================================
+   Animation layer (keeps the existing layout and branding).
+   Classes are added by assets/js/animations.js, so without JavaScript
+   everything simply shows as before.
+   ========================================================================== */
+
+:root {
+  --ani-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ani-yellow: #fec544;
+}
+
+/* ---------------------------------------------------------------- scroll progress */
+.ani-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 10000;
+  background: linear-gradient(90deg, #fec544, #ff9d3d);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- scroll reveal
+   Keyframes with fill "backwards" so hover effects still work afterwards */
+.ani {
+  --ani-from: translateY(36px);
+}
+
+.ani-left { --ani-from: translateX(-40px); }
+.ani-right { --ani-from: translateX(40px); }
+.ani-zoom { --ani-from: scale(0.94); }
+.ani-down { --ani-from: translateY(-16px); }
+
+.ani:not(.ani-in) {
+  opacity: 0;
+}
+
+.ani.ani-in {
+  animation: ani-reveal 0.9s var(--ani-ease) backwards;
+  animation-delay: calc(var(--ani-i, 0) * 100ms);
+}
+
+@keyframes ani-reveal {
+  from {
+    opacity: 0;
+    transform: var(--ani-from);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* ---------------------------------------------------------------- headings: word rise */
+.ani-words .ani-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.ani-words .ani-w > span {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform 0.85s var(--ani-ease);
+  transition-delay: calc(var(--wi, 0) * 60ms + 120ms);
+}
+
+.ani-words.ani-words-in .ani-w > span {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- hero entrance */
+.ani-hero > * {
+  animation: ani-reveal 1s var(--ani-ease) backwards;
+  animation-delay: calc(var(--hi, 0) * 120ms + 150ms);
+}
+
+.ani-hero .fw-stack li {
+  animation: ani-pop 0.6s var(--ani-ease) backwards;
+  animation-delay: calc(var(--ci, 0) * 70ms + 1000ms);
+}
+
+@keyframes ani-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* moving shine on the name */
+.st-hero-text h1 span.ani-shine {
+  background: linear-gradient(100deg, #fec544 0%, #fec544 40%, #fff3cf 50%, #fec544 60%, #fec544 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ani-shine 5s ease-in-out 1.6s infinite;
+}
+
+@keyframes ani-shine {
+  0% { background-position: 100% 0; }
+  45%, 100% { background-position: 0 0; }
+}
+
+/* typed role line */
+.ani-typed::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 4px;
+  vertical-align: -0.15em;
+  background: var(--ani-yellow);
+  animation: ani-caret 1s steps(1) infinite;
+}
+
+@keyframes ani-caret {
+  50% { opacity: 0; }
+}
+
+/* soft glow that follows the cursor in the hero */
+.ani-hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 40%), rgba(254, 197, 68, 0.08), transparent 60%);
+}
+
+.st-hero.st-style2 .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------------------------------------------------------------- sidebar avatar ring */
+.st-site-header.st-style2 .st-header-author {
+  position: relative;
+}
+
+.st-site-header.st-style2 .st-header-author::before {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--ani-yellow);
+  border-right-color: rgba(254, 197, 68, 0.35);
+  animation: ani-spin 7s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ani-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------------------------------------------------------------- cursor spotlight on cards */
+.ani-spot {
+  position: relative;
+}
+
+.ani-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(254, 197, 68, 0.1), transparent 50%);
+  transition: opacity 0.4s ease;
+}
+
+.ani-spot:hover > .ani-glow {
+  opacity: 1;
+}
+
+/* featured cards: smoother tilt + pin wiggle */
+.fw-card.ani-tilt {
+  transition: transform 0.25s ease-out, border-color 0.35s ease, box-shadow 0.35s ease;
+  will-change: transform;
+}
+
+.fw-card:hover .fw-pin i {
+  animation: ani-wiggle 0.7s ease;
+}
+
+@keyframes ani-wiggle {
+  0%, 100% { transform: rotate(35deg); }
+  25% { transform: rotate(10deg); }
+  50% { transform: rotate(50deg); }
+  75% { transform: rotate(28deg); }
+}
+
+/* tech chips pop in after their card */
+.ani-chips li {
+  opacity: 0;
+}
+
+.ani-chips.ani-chips-in li {
+  animation: ani-pop 0.5s var(--ani-ease) backwards;
+  animation-delay: calc(var(--ci, 0) * 45ms + 250ms);
+  opacity: 1;
+}
+
+/* service icons float a little on hover */
+.st-iconbox.st-style1 .st-iconbox-icon i {
+  display: inline-block;
+  transition: color 0.4s ease, transform 0.5s var(--ani-ease);
+}
+
+.st-iconbox.st-style1:hover .st-iconbox-icon i {
+  transform: translateY(-6px) scale(1.1);
+}
+
+.st-iconbox.st-style1 {
+  transition: all 0.4s ease, transform 0.5s var(--ani-ease);
+}
+
+.st-iconbox.st-style1:hover {
+  transform: translateY(-6px);
+}
+
+/* ---------------------------------------------------------------- buttons: shine sweep */
+.st-btn.st-style1 {
+  position: relative;
+  overflow: hidden;
+}
+
+.st-btn.st-style1::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.st-btn.st-style1:hover::after {
+  animation: ani-sweep 0.8s ease;
+}
+
+@keyframes ani-sweep {
+  to { left: 130%; }
+}
+
+/* ---------------------------------------------------------------- stats */
+.fw-stat {
+  transition: transform 0.4s var(--ani-ease), border-color 0.4s ease;
+}
+
+.fw-stat:hover {
+  transform: translateY(-4px);
+  border-color: rgba(254, 197, 68, 0.4);
+}
+
+/* ---------------------------------------------------------------- timeline fill */
+.st-resume-timeline-wrap {
+  position: relative;
+}
+
+.ani-line {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, #fec544, #ff9d3d);
+  transform-origin: 0 0;
+  transform: scaleY(var(--p, 0));
+  pointer-events: none;
+}
+
+.st-resume-timeline.ani-reached::before {
+  border-color: var(--ani-yellow);
+  background-color: var(--ani-yellow);
+  box-shadow: 0 0 0 5px rgba(254, 197, 68, 0.15);
+}
+
+/* ---------------------------------------------------------------- design note + gallery */
+.fw-design-note-icon i {
+  animation: ani-bob 3.5s ease-in-out infinite;
+}
+
+@keyframes ani-bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-4px) rotate(-8deg); }
+}
+
+.fw-gallery .st-portfolio-img img {
+  transition: transform 0.8s var(--ani-ease);
+}
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ani:not(.ani-in),
+  .ani-chips li {
+    opacity: 1;
+  }
+
+  .ani.ani-in,
+  .ani-hero > *,
+  .ani-hero .fw-stack li,
+  .ani-chips.ani-chips-in li,
+  .st-hero-text h1 span.ani-shine,
+  .st-site-header.st-style2 .st-header-author::before,
+  .fw-design-note-icon i,
+  .ani-typed::after {
+    animation: none !important;
+  }
+
+  .ani-words .ani-w > span {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* the small mobile header avatar sits at the screen edge: no ring there */
+@media (max-width: 991px) {
+  .st-site-header.st-style2 .st-header-author::before {
+    display: none;
+  }
+}
