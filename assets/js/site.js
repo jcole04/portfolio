@@ -229,7 +229,20 @@
   if (rv) {
     var data = JSON.parse(rv.getAttribute('data-reviews'));
     var q = rv.querySelector('blockquote'), by = rv.querySelector('.s-quote-by'),
-      big = rv.querySelector('.s-quote-panel span'), count = rv.querySelector('.s-quote-count'), idx = 0;
+      big = rv.querySelector('.s-quote-panel span'), count = rv.querySelector('.s-quote-count'), idx = 0,
+      photo = rv.querySelector('.s-quote-photo'), credit = rv.querySelector('.s-quote-credit');
+    data.forEach(function (d) { if (d.p) { var im = new Image(); im.src = d.p; } });   /* warm the cache */
+    if (photo) {
+      var hidePhoto = function () { photo.style.visibility = 'hidden'; };
+      photo.addEventListener('error', hidePhoto);
+      photo.addEventListener('load', function () { photo.style.visibility = ''; });
+      if (photo.complete && photo.naturalWidth === 0 && photo.currentSrc) hidePhoto();
+    }
+    if (hasIO) {
+      new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) rv.classList.add('is-in-view');
+      }, { threshold: 0.3 }).observe(rv);
+    }
     var show = function (n) {
       idx = (n + data.length) % data.length;
       rv.classList.add('is-swap');
@@ -238,6 +251,11 @@
         by.textContent = data[idx].n + ' — ' + data[idx].r;
         big.textContent = data[idx].n.charAt(0);
         count.textContent = (idx + 1) + ' / ' + data.length;
+        if (photo && data[idx].p) photo.src = data[idx].p;
+        if (credit && data[idx].c) {
+          credit.textContent = data[idx].c;
+          credit.href = data[idx].cu + '?utm_source=jorel_portfolio&utm_medium=referral';
+        }
         rv.classList.remove('is-swap');
       }, reduce ? 0 : 350);
     };
