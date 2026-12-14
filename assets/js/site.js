@@ -204,6 +204,127 @@
     }
   }
 
+  /* ---------- work section: drifting dot field that swells near the pointer */
+  var wbg = document.querySelector('.s-work-bg');
+  if (wbg && wbg.getContext) {
+    var wctx = wbg.getContext('2d'), wsec = wbg.parentElement, ww = 0, wh = 0, wOn = false, wmx = -999, wmy = -999, wGap = 30;
+    var wsize = function () {
+      ww = wsec.clientWidth; wh = wsec.clientHeight;
+      wbg.width = ww; wbg.height = wh;
+    };
+    var wdraw = function (t) {
+      wctx.clearRect(0, 0, ww, wh);
+      var r = wsec.getBoundingClientRect();
+      var y0 = Math.max(0, -r.top - wGap), y1 = Math.min(wh, innerHeight - r.top + wGap);
+      var s = t * 0.0006;
+      for (var y = wGap / 2 + Math.floor(y0 / wGap) * wGap; y < y1; y += wGap) {
+        for (var x = wGap / 2; x < ww; x += wGap) {
+          var w = Math.sin(x * 0.008 + s) + Math.sin(y * 0.006 - s * 1.3);
+          var dx = x - wmx, dy = y - wmy, n = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 180);
+          var rad = 0.8 + (w + 2) * 0.3 + n * 2.6;
+          wctx.fillStyle = 'rgba(12,12,12,' + (0.1 + (w + 2) * 0.045 + n * 0.45).toFixed(3) + ')';
+          wctx.beginPath();
+          wctx.arc(x, y, rad, 0, 6.283);
+          wctx.fill();
+        }
+      }
+    };
+    var wloop = function (t) {
+      if (!wOn) return;
+      wdraw(t);
+      requestAnimationFrame(wloop);
+    };
+    wsize();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () { wsize(); if (reduce || !wOn) wdraw(0); }).observe(wsec);
+    } else {
+      window.addEventListener('resize', function () { wsize(); if (reduce) wdraw(0); });
+    }
+    if (reduce) {
+      wdraw(0);
+      window.addEventListener('scroll', function () { wdraw(0); }, { passive: true });
+    } else {
+      if (fine) {
+        wsec.addEventListener('pointermove', function (e) {
+          var r = wsec.getBoundingClientRect();
+          wmx = e.clientX - r.left; wmy = e.clientY - r.top;
+        });
+        wsec.addEventListener('pointerleave', function () { wmx = -999; wmy = -999; });
+      }
+      if (hasIO) {
+        new IntersectionObserver(function (en) {
+          var was = wOn;
+          wOn = en[0].isIntersecting;
+          if (wOn && !was) requestAnimationFrame(wloop);
+        }).observe(wsec);
+      } else {
+        wOn = true;
+        requestAnimationFrame(wloop);
+      }
+    }
+  }
+
+  /* ---------- featured work slider: drag, arrows, progress, skew on motion */
+  var slider = document.querySelector('[data-slider]');
+  if (slider) {
+    var track = slider.querySelector('.s-work-grid');
+    var slides = all('.s-card', track);
+    var countB = slider.querySelector('.s-slider-count b');
+    var barI = slider.querySelector('.s-slider-progress i');
+    var prevB = slider.querySelector('[data-slide-prev]');
+    var nextB = slider.querySelector('[data-slide-next]');
+    var stepW = function () { return slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth; };
+    var lastL = track.scrollLeft, skewT;
+    var upd = function () {
+      var max = track.scrollWidth - track.clientWidth, l = track.scrollLeft;
+      var i = Math.round(l / stepW());
+      if (l >= max - 4) i = slides.length - 1;
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      countB.textContent = (i < 9 ? '0' : '') + (i + 1);
+      barI.style.transform = 'scaleX(' + (max > 0 ? Math.max(1 / slides.length, l / max) : 1).toFixed(3) + ')';
+      prevB.disabled = l <= 4;
+      nextB.disabled = l >= max - 4;
+      if (!reduce) {
+        var v = Math.max(-5, Math.min(5, (l - lastL) * -0.12));
+        track.style.setProperty('--skew', v.toFixed(2) + 'deg');
+        clearTimeout(skewT);
+        skewT = setTimeout(function () { track.style.setProperty('--skew', '0deg'); }, 120);
+      }
+      lastL = l;
+    };
+    track.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    prevB.addEventListener('click', function () { track.scrollBy({ left: -stepW(), behavior: reduce ? 'auto' : 'smooth' }); });
+    nextB.addEventListener('click', function () { track.scrollBy({ left: stepW(), behavior: reduce ? 'auto' : 'smooth' }); });
+    if (fine) {
+      var down = false, moved = false, sx = 0, sl = 0;
+      track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      track.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        down = true; moved = false; sx = e.clientX; sl = track.scrollLeft;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        var dx = e.clientX - sx;
+        if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('is-drag'); }
+        if (moved) track.scrollLeft = sl - dx;
+      });
+      window.addEventListener('pointerup', function () {
+        if (!down) return;
+        down = false;
+        if (!moved) return;
+        var i = Math.round(track.scrollLeft / stepW());
+        track.classList.remove('is-drag');
+        track.scrollTo({ left: i * stepW(), behavior: reduce ? 'auto' : 'smooth' });
+        setTimeout(function () { moved = false; }, 50);
+      });
+      track.addEventListener('click', function (e) {
+        if (moved) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    }
+    upd();
+  }
+
   /* ---------- stats count up */
   if (hasIO && !reduce) {
     var cio = new IntersectionObserver(function (entries) {
@@ -286,6 +407,20 @@
       window.location.href = 'mailto:nebril.jorel@gmail.com?subject=' + encodeURIComponent(subject) +
         '&body=' + encodeURIComponent(msg + '\n\n' + name + '\n' + email);
       status.textContent = 'Opening your email app… If nothing happens, email nebril.jorel@gmail.com.';
+    });
+  }
+
+  /* ---------- free audit form: opens the visitor's email app */
+  var audit = document.querySelector('.s-audit-form');
+  if (audit) {
+    audit.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var url = audit.elements.url.value.trim(), mail = audit.elements.email.value.trim(),
+        st = audit.querySelector('.s-form-status');
+      if (!url || !mail) { st.textContent = 'Please add your website and email.'; return; }
+      window.location.href = 'mailto:nebril.jorel@gmail.com?subject=' + encodeURIComponent('Free website audit request') +
+        '&body=' + encodeURIComponent('Please audit my website: ' + url + '\n\nReply to: ' + mail);
+      st.textContent = 'Opening your email app… If nothing happens, email nebril.jorel@gmail.com.';
     });
   }
 

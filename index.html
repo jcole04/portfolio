@@ -98,8 +98,10 @@
 
     <!-- ============================ WORK -->
     <section class="s-work s-light" id="work">
+      <canvas class="s-work-bg" aria-hidden="true"></canvas>
       <div class="s-marquee" aria-hidden="true"><div class="s-marquee-track s-big" style="--speed:22s"><span class="s-word">Latest</span><span class="s-dash"></span><span class="s-word">work</span><span class="s-dash"></span><span class="s-word">Latest</span><span class="s-dash"></span><span class="s-word">work</span><span class="s-dash"></span></div></div>
       <div class="s-wrap">
+        <div class="s-slider" data-slider>
         <div class="s-work-grid">
         <article class="s-card w1">
           <div class="s-label"><span>Web app &middot; 01</span><a href="https://queuply.online/" target="_blank" rel="noopener">View site <span class="s-arrow">&nearr;</span></a></div>
@@ -187,6 +189,16 @@
         </article>
         </div>
 
+        <div class="s-slider-ui" data-r>
+          <span class="s-slider-count"><b>01</b> / 07</span>
+          <span class="s-slider-progress"><i></i></span>
+          <div class="s-slider-nav">
+            <button type="button" data-slide-prev aria-label="Previous website">&larr;</button>
+            <button type="button" data-slide-next aria-label="Next website">&rarr;</button>
+          </div>
+        </div>
+        </div>
+
         <div class="s-more">
           <div class="s-more-head" data-r>
             <h3>More client websites</h3>
@@ -230,32 +242,32 @@
       <div class="s-logos s-logos--thin"><div class="s-marquee s-marquee--rev" aria-hidden="true"><div class="s-marquee-track " style="--speed:46s"><span class="s-word">Core Web Vitals</span><span class="s-word">Technical SEO</span><span class="s-word">REST APIs</span><span class="s-word">MySQL</span><span class="s-word">SASS</span><span class="s-word">Bootstrap</span><span class="s-word">cPanel</span><span class="s-word">MailChimp</span><span class="s-word">WPBakery</span><span class="s-word">UI/UX</span><span class="s-word">Photoshop</span><span class="s-word">Illustrator</span><span class="s-word">Core Web Vitals</span><span class="s-word">Technical SEO</span><span class="s-word">REST APIs</span><span class="s-word">MySQL</span><span class="s-word">SASS</span><span class="s-word">Bootstrap</span><span class="s-word">cPanel</span><span class="s-word">MailChimp</span><span class="s-word">WPBakery</span><span class="s-word">UI/UX</span><span class="s-word">Photoshop</span><span class="s-word">Illustrator</span></div></div></div>
       <div class="s-stack">
         <div data-r style="--d:0">
-          <div class="s-label"><span>01</span><span></span></div>
+          <div class="s-label"><span>01</span><span><i class="fab fa-wordpress" aria-hidden="true"></i></span></div>
           <h4>Web &amp; CMS</h4>
           <p>WordPress &middot; Elementor &middot; Custom Elementor Plugins &middot; Custom Themes &middot; WooCommerce &middot; Shopify &middot; WPBakery &middot; Modular CMS</p>
         </div>
         <div data-r style="--d:1">
-          <div class="s-label"><span>02</span><span></span></div>
+          <div class="s-label"><span>02</span><span><i class="fas fa-code" aria-hidden="true"></i></span></div>
           <h4>Languages &amp; Frontend</h4>
           <p>HTML5 &middot; CSS3 &middot; SASS/SCSS &middot; Bootstrap &middot; JavaScript &middot; PHP &middot; MySQL &middot; AJAX &middot; JSON</p>
         </div>
         <div data-r style="--d:2">
-          <div class="s-label"><span>03</span><span></span></div>
+          <div class="s-label"><span>03</span><span><i class="fas fa-tachometer-alt" aria-hidden="true"></i></span></div>
           <h4>Performance, SEO &amp; Analytics</h4>
           <p>Core Web Vitals &middot; Technical SEO &middot; On-Page SEO &middot; GA4 &middot; Conversion Tracking &middot; CRO</p>
         </div>
         <div data-r style="--d:0">
-          <div class="s-label"><span>04</span><span></span></div>
+          <div class="s-label"><span>04</span><span><i class="fas fa-plug" aria-hidden="true"></i></span></div>
           <h4>APIs &amp; Integrations</h4>
           <p>REST API &middot; Third-Party APIs &middot; HubSpot CRM &middot; Responsive EDMs &middot; MailChimp &middot; AI Automation</p>
         </div>
         <div data-r style="--d:1">
-          <div class="s-label"><span>05</span><span></span></div>
+          <div class="s-label"><span>05</span><span><i class="fas fa-server" aria-hidden="true"></i></span></div>
           <h4>Hosting &amp; Delivery</h4>
           <p>cPanel &middot; Domains &amp; DNS &middot; Hosting Migrations &middot; Uptime &amp; Security Monitoring &middot; Project Management</p>
         </div>
         <div data-r style="--d:2">
-          <div class="s-label"><span>06</span><span>Supporting</span></div>
+          <div class="s-label"><span>06</span><span>Supporting <i class="fas fa-pen-nib" aria-hidden="true"></i></span></div>
           <h4>Design (supporting)</h4>
           <p>UI/UX &middot; Design Systems &middot; Landing Pages &middot; Photoshop &middot; Illustrator &middot; Premiere Pro</p>
         </div>
@@ -271,21 +283,25 @@
         <div class="s-services-grid">
           <div class="s-service" data-r style="--d:0">
             <span>01</span>
+            <i class="s-service-ico fas fa-code" aria-hidden="true"></i>
             <h3>Custom WordPress Development</h3>
             <p>Custom themes, Elementor builds and custom Elementor plugins, built around your brand and workflow.</p>
           </div>
           <div class="s-service" data-r style="--d:1">
             <span>02</span>
+            <i class="s-service-ico fas fa-shopping-bag" aria-hidden="true"></i>
             <h3>eCommerce Development</h3>
             <p>WooCommerce and Shopify stores with clean product management, smooth checkout and order automation.</p>
           </div>
           <div class="s-service" data-r style="--d:2">
             <span>03</span>
+            <i class="s-service-ico fas fa-rocket" aria-hidden="true"></i>
             <h3>Performance &amp; Technical SEO</h3>
             <p>Core Web Vitals, technical and on-page SEO, and GA4 conversion tracking to grow organic traffic.</p>
           </div>
           <div class="s-service" data-r style="--d:3">
             <span>04</span>
+            <i class="s-service-ico fas fa-plug" aria-hidden="true"></i>
             <h3>Integrations &amp; Automation</h3>
             <p>HubSpot CRM workflows, REST and third-party APIs, responsive EDMs and AI-assisted automation.</p>
           </div>
@@ -294,7 +310,32 @@
     </section>
 
     <!-- ============================ FULL-BLEED VIDEO BAND -->
-    <div class="s-band" aria-hidden="true"><video data-autoplay muted loop playsinline preload="none" poster="assets/video/reel-2-poster.jpg"><source src="assets/video/reel-2.mp4" type="video/mp4"></video></div>
+    <section class="s-audit s-dark" id="audit" aria-label="Free website audit">
+      <div class="s-wrap">
+        <div class="s-label" data-r><span>Free website audit</span><span>No obligation</span></div>
+        <div class="s-audit-grid">
+          <div class="s-audit-copy">
+            <h2 class="s-section-title" data-lines>Is your website slow or hard to find? Get a free speed &amp; SEO audit.</h2>
+            <p class="s-audit-lead" data-r style="--d:1">Send me your URL and I&rsquo;ll review it and email you a short, plain-English list of fixes.</p>
+            <ul class="s-audit-points" data-r style="--d:2">
+              <li><span>Core Web Vitals &amp; page speed</span><span>01</span></li>
+              <li><span>Technical &amp; on-page SEO</span><span>02</span></li>
+              <li><span>Conversion &amp; GA4 tracking quick wins</span><span>03</span></li>
+            </ul>
+          </div>
+          <form class="s-audit-form" novalidate data-r style="--d:2">
+            <p class="s-audit-form-title">Request your free audit</p>
+            <div class="s-field"><label for="a-url">Your website</label><input id="a-url" name="url" type="text" inputmode="url" placeholder="yourbusiness.com" required></div>
+            <div class="s-field"><label for="a-email">Your email</label><input id="a-email" name="email" type="email" autocomplete="email" required></div>
+            <div class="s-form-foot">
+              <small>Sends from your own email app.</small>
+              <button type="submit" class="s-send">Get audit &rarr;</button>
+            </div>
+            <p class="s-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
 
     <!-- ============================ SPOTLIGHT / ABOUT -->
     <section class="s-spotlight s-dark" id="about">
