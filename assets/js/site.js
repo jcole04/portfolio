@@ -165,10 +165,11 @@
         if (p && p.catch) p.catch(function () {});
         b.classList.add('is-on');
         a.classList.remove('is-on');
+        a.classList.add('is-out');
         urlEl.classList.add('is-swap');
         setTimeout(function () { urlEl.textContent = sites[ni].u; urlEl.classList.remove('is-swap'); }, 300);
         cur = ni; front = 1 - front;
-        setTimeout(function () { a.pause(); load(a, (cur + 1) % sites.length); }, 800);
+        setTimeout(function () { a.classList.remove('is-out'); a.pause(); load(a, (cur + 1) % sites.length); }, 1000);
       };
       if (b.readyState >= 2) go(); else b.addEventListener('loadeddata', go, { once: true });
     };
@@ -201,6 +202,77 @@
     } else {
       vs[0].removeAttribute('autoplay');
       vs[0].pause();
+    }
+  }
+
+  /* ---------- hero: 3D wave terrain of dots, yellow on the crests, steered by the pointer */
+  var hbg = document.querySelector('.s-hero-bg');
+  if (hbg && hbg.getContext) {
+    var hctx = hbg.getContext('2d'), hsec = hbg.parentElement, hw = 0, hh = 0, hOn = false,
+      hpx = 0, hpy = 0, htx = 0, hty = 0, hdpr = Math.min(2, window.devicePixelRatio || 1),
+      HC = 56, HR = 34, HS = 46;
+    var hsize = function () {
+      hw = hsec.clientWidth; hh = hsec.clientHeight;
+      hbg.width = hw * hdpr; hbg.height = hh * hdpr;
+      hctx.setTransform(hdpr, 0, 0, hdpr, 0, 0);
+    };
+    var hdraw = function (t) {
+      hctx.clearRect(0, 0, hw, hh);
+      var s = t * 0.0005;
+      hpx += (htx - hpx) * 0.05; hpy += (hty - hpy) * 0.05;
+      var cx = hw / 2 - hpx * 80, horizon = hh * 0.4 - hpy * 50, f = Math.max(hw, 700) * 0.7;
+      for (var r = HR - 1; r >= 0; r--) {
+        var z = 260 + r * HS;
+        var sc = f / z;
+        var fade = Math.min(1, (sc - 0.35) / 1.6);
+        if (fade <= 0) continue;
+        for (var c = 0; c < HC; c++) {
+          var x = (c - (HC - 1) / 2) * HS;
+          var y = Math.sin(x * 0.012 + s * 2) * 26 + Math.cos(z * 0.015 - s * 2.4) * 30;
+          var px = cx + x * sc, py = horizon + (170 - y) * sc;
+          if (px < -10 || px > hw + 10 || py < -10 || py > hh + 10) continue;
+          var crest = y > 42;
+          hctx.fillStyle = crest
+            ? 'rgba(255,210,63,' + (0.85 * fade).toFixed(3) + ')'   /* --accent */
+            : 'rgba(255,255,255,' + (0.32 * fade).toFixed(3) + ')';
+          hctx.beginPath();
+          hctx.arc(px, py, Math.min(2.6, 0.5 + sc * 0.42) * (crest ? 1.25 : 1), 0, 6.283);
+          hctx.fill();
+        }
+      }
+    };
+    var hloop = function (t) {
+      if (!hOn) return;
+      hdraw(t);
+      requestAnimationFrame(hloop);
+    };
+    hsize();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () { hsize(); if (reduce || !hOn) hdraw(0); }).observe(hsec);
+    } else {
+      window.addEventListener('resize', function () { hsize(); if (reduce) hdraw(0); });
+    }
+    if (reduce) {
+      hdraw(0);
+    } else {
+      if (fine) {
+        hsec.addEventListener('pointermove', function (e) {
+          var r = hsec.getBoundingClientRect();
+          htx = (e.clientX - r.left) / r.width - 0.5;
+          hty = (e.clientY - r.top) / r.height - 0.5;
+        });
+        hsec.addEventListener('pointerleave', function () { htx = 0; hty = 0; });
+      }
+      if (hasIO) {
+        new IntersectionObserver(function (en) {
+          var was = hOn;
+          hOn = en[0].isIntersecting;
+          if (hOn && !was) requestAnimationFrame(hloop);
+        }).observe(hsec);
+      } else {
+        hOn = true;
+        requestAnimationFrame(hloop);
+      }
     }
   }
 

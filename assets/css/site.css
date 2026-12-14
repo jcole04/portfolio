@@ -355,8 +355,18 @@ textarea {
   background: var(--rule-dark);
 }
 
+.s-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .s-hero-stage {
   position: relative;
+  z-index: 1;
   width: 100%;
   display: grid;
   place-items: center;
@@ -454,11 +464,25 @@ textarea {
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.7s ease;
+  z-index: 1;
+  clip-path: inset(100% 0 0 0);
+  transform-origin: 50% 0;
+  transition: clip-path 0.95s var(--ease), transform 0.95s var(--ease), filter 0.95s var(--ease);
 }
 
 .s-mock-view video.is-on {
   opacity: 1;
+  z-index: 2;
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+.s-mock-view video.is-out {
+  opacity: 1;
+  z-index: 1;
+  clip-path: inset(0 0 0 0);
+  transform: scale(0.9) translateY(-3%);
+  filter: brightness(0.5);
 }
 
 /* stacked layers behind the screen (exploded view) */
