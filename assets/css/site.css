@@ -361,36 +361,146 @@ textarea {
   place-items: center;
 }
 
-.s-reel {
+/* ---------- 3D screen mockup that scrolls through the sites */
+.s-mock {
   position: relative;
   z-index: 3;
-  width: min(46vw, 720px);
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #151515;
+  width: min(54vw, 860px);
+  perspective: 1800px;
+  --k: 0;            /* 0 = tilted, 1 = flat (set while scrolling) */
+  --mx: 0;           /* pointer offset -0.5..0.5 */
+  --my: 0;
 }
 
-.s-reel video {
+.s-mock-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(calc((1 - var(--k)) * 16deg - var(--my) * 6deg))
+    rotateY(calc((1 - var(--k)) * -14deg + var(--mx) * 8deg))
+    rotateZ(calc((1 - var(--k)) * 3deg))
+    scale(calc(1 + var(--k) * 0.08));
+  transition: transform 0.6s var(--ease);
+  animation: s-mock-in 1.6s var(--ease) 0.3s backwards;
+}
+
+@keyframes s-mock-in {
+  from {
+    opacity: 0;
+    transform: rotateX(38deg) rotateY(-24deg) rotateZ(6deg) translateY(120px) scale(0.85);
+  }
+}
+
+.s-mock-screen {
+  position: relative;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f4f4;
+  box-shadow:
+    0 50px 120px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.s-mock-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  background: #ececec;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.s-mock-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cfcfcf;
+}
+
+.s-mock-url {
+  flex: 1;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: #fff;
+  color: #555;
+  font-size: 11.5px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.3s;
+}
+
+.s-mock-url.is-swap {
+  opacity: 0;
+}
+
+.s-mock-view {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: #fff;
+}
+
+.s-mock-view video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.s-mock-view video.is-on {
+  opacity: 1;
+}
+
+/* stacked layers behind the screen (exploded view) */
+.s-mock-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #222;
+  opacity: calc(0.75 - var(--k) * 0.75);
+  transition: transform 0.6s var(--ease), opacity 0.6s;
+}
+
+.s-mock-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.85);
+}
+
+.s-mock-layer--2 {
+  transform: translateZ(calc((1 - var(--k)) * -110px)) translate(calc((1 - var(--k)) * -7%), calc((1 - var(--k)) * -9%));
+}
+
+.s-mock-layer--3 {
+  transform: translateZ(calc((1 - var(--k)) * -220px)) translate(calc((1 - var(--k)) * -14%), calc((1 - var(--k)) * -18%));
+  opacity: calc(0.45 - var(--k) * 0.45);
 }
 
 .s-hero .s-marquee {
   position: absolute;
   left: 0;
   right: 0;
-  top: 50%;
+  top: calc(50% - 30px);
   transform: translateY(-50%);
-  pointer-events: none;
   z-index: 1;
+  pointer-events: none;
 }
 
 .s-hero-meta {
-  position: absolute;
-  left: 50%;
-  top: calc(50% + min(23vw, 360px) * 10 / 16 + 18px);
-  transform: translateX(-50%);
+  position: relative;
+  z-index: 3;
+  margin-top: 38px;
   font-size: 11px;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -413,21 +523,6 @@ textarea {
   left: auto;
   right: var(--pad);
   text-align: right;
-}
-
-.s-dot-anchor {
-  position: absolute;
-  right: 22%;
-  top: 24%;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  animation: s-float 4s ease-in-out infinite;
-}
-
-@keyframes s-float {
-  50% { transform: translateY(-10px); }
 }
 
 /* ---------------------------------------------------------------- rule labels */
@@ -1535,17 +1630,15 @@ a:hover .s-arrow {
     display: none;
   }
 
-  .s-reel {
-    width: 78vw;
+  .s-mock {
+    width: 86vw;
   }
 
-  .s-hero-meta {
-    top: calc(50% + 39vw * 10 / 16 + 16px);
-  }
-
-  .s-dot-anchor {
-    right: 10%;
-    top: 18%;
+  .s-mock-tilt {
+    transform:
+      rotateX(calc((1 - var(--k)) * 10deg))
+      rotateY(calc((1 - var(--k)) * -8deg))
+      rotateZ(calc((1 - var(--k)) * 2deg));
   }
 
   .s-intro-top,

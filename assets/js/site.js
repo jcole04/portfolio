@@ -143,6 +143,67 @@
     vids.forEach(function (v) { vio.observe(v); });
   }
 
+
+  /* ---------- hero screen mockup: cycles through the site videos */
+  var mock = document.querySelector('.s-mock');
+  if (mock) {
+    var sites = JSON.parse(mock.getAttribute('data-sites'));
+    var vs = all('.s-mock-view video', mock);
+    var urlEl = mock.querySelector('.s-mock-url');
+    var cur = 0, front = 0;
+    var load = function (v, i) {
+      v.poster = 'assets/video/' + sites[i].s + '-poster.jpg';
+      v.src = 'assets/video/' + sites[i].s + '.mp4';
+      v.load();
+    };
+    var next = function () {
+      var ni = (cur + 1) % sites.length;
+      var a = vs[front], b = vs[1 - front];
+      if (!b.src || b.src.indexOf(sites[ni].s + '.mp4') === -1) load(b, ni);
+      var go = function () {
+        var p = b.play();
+        if (p && p.catch) p.catch(function () {});
+        b.classList.add('is-on');
+        a.classList.remove('is-on');
+        urlEl.classList.add('is-swap');
+        setTimeout(function () { urlEl.textContent = sites[ni].u; urlEl.classList.remove('is-swap'); }, 300);
+        cur = ni; front = 1 - front;
+        setTimeout(function () { a.pause(); load(a, (cur + 1) % sites.length); }, 800);
+      };
+      if (b.readyState >= 2) go(); else b.addEventListener('loadeddata', go, { once: true });
+    };
+    if (!reduce) {
+      vs.forEach(function (v) {
+        v.muted = true;
+        v.addEventListener('ended', function () { if (v === vs[front]) next(); });
+      });
+      load(vs[1], 1);
+      if (hasIO) {
+        new IntersectionObserver(function (en) {
+          var v = vs[front];
+          if (en[0].isIntersecting) { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); }
+          else v.pause();
+        }, { threshold: 0.05 }).observe(mock);
+      }
+      var first = vs[0].play();
+      if (first && first.catch) first.catch(function () {});
+      if (fine) {
+        mock.addEventListener('pointermove', function (e) {
+          var r = mock.getBoundingClientRect();
+          mock.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          mock.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        });
+        mock.addEventListener('pointerleave', function () {
+          mock.style.setProperty('--mx', 0);
+          mock.style.setProperty('--my', 0);
+        });
+      }
+    } else {
+      vs[0].removeAttribute('autoplay');
+      vs[0].pause();
+    }
+  }
+
   /* ---------- stats count up */
   if (hasIO && !reduce) {
     var cio = new IntersectionObserver(function (entries) {
@@ -222,6 +283,10 @@
     }
     lastY = y;
     if (reduce) return;
+    if (mock) {
+      var k = Math.max(0, Math.min(1, y / (vh * 0.7)));
+      mock.style.setProperty('--k', k.toFixed(3));
+    }
     if (fan) {
       var r = fan.getBoundingClientRect();
       var p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.9)));
