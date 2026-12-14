@@ -465,24 +465,44 @@ textarea {
   object-fit: cover;
   opacity: 0;
   z-index: 1;
-  clip-path: inset(100% 0 0 0);
-  transform-origin: 50% 0;
-  transition: clip-path 0.95s var(--ease), transform 0.95s var(--ease), filter 0.95s var(--ease);
 }
 
 .s-mock-view video.is-on {
   opacity: 1;
   z-index: 2;
-  clip-path: inset(0 0 0 0);
-  transform: none;
 }
 
-.s-mock-view video.is-out {
-  opacity: 1;
-  z-index: 1;
-  clip-path: inset(0 0 0 0);
-  transform: scale(0.9) translateY(-3%);
-  filter: brightness(0.5);
+/* stack-up transition cards (built by site.js) */
+.s-mock-deck {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.s-deck-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f4f4;
+  opacity: 0;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.s-deck-card .s-mock-view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.s-mock.is-stacking .s-mock-layer--2,
+.s-mock.is-stacking .s-mock-layer--3 {
+  opacity: 0;
 }
 
 /* stacked layers behind the screen (exploded view) */

@@ -156,20 +156,92 @@
       v.src = 'assets/video/' + sites[i].s + '.mp4';
       v.load();
     };
+    /* stack-up transition (like the reference reel): the screen shrinks, the next sites
+       pile up behind it as cards, then the stack moves forward: the old screen drops out
+       and the next card grows into the screen */
+    var tilt = mock.querySelector('.s-mock-tilt'), screen = mock.querySelector('.s-mock-screen');
+    var layer3 = mock.querySelector('.s-mock-layer--3 img'), layer2 = mock.querySelector('.s-mock-layer--2 img');
+    var deck = document.createElement('div');
+    deck.className = 's-mock-deck';
+    deck.setAttribute('aria-hidden', 'true');
+    tilt.insertBefore(deck, screen);
+    var poster = function (i) { return 'assets/video/' + sites[i % sites.length].s + '-poster.jpg'; };
+    var EASE = 'cubic-bezier(0.7, 0, 0.2, 1)';
+    var slot = function (j, lift) {   /* j = 0 front, 1..3 further up and back */
+      return 'translate3d(0,' + (21 - j * 21 + (lift || 0)) + '%,' + (-j * 50) + 'px) scale(' + (0.62 - j * 0.04).toFixed(2) + ')';
+    };
+    var makeCard = function (i) {
+      var c = document.createElement('div');
+      c.className = 's-deck-card';
+      c.innerHTML = '<span class="s-mock-bar"><i></i><i></i><i></i></span><span class="s-mock-view"><img alt="" src="' + poster(i) + '"></span>';
+      deck.appendChild(c);
+      return c;
+    };
+    var busy = false;
+    var stackUp = function (ni, swap) {
+      if (!screen.animate) { swap(); return; }
+      busy = true;
+      mock.classList.add('is-stacking');
+      var cards = [0, 1, 2].map(function (k) { return makeCard(ni + k); });
+      var anims = [screen.animate([{ transform: 'none' }, { transform: slot(0) }],
+        { duration: 650, easing: EASE, fill: 'forwards' })];
+      cards.forEach(function (c, k) {
+        var j = k + 1;
+        anims.push(c.animate([
+          { transform: slot(j, 40), opacity: 0 },
+          { transform: slot(j), opacity: 1 }
+        ], { duration: 650, delay: 140 + k * 140, easing: EASE, fill: 'both' }));
+      });
+      setTimeout(function () {
+        anims.push(screen.animate([
+          { transform: slot(0), opacity: 1 },
+          { offset: 0.55, opacity: 0 },
+          { transform: 'translate3d(0,120%,60px) scale(0.62)', opacity: 0 }
+        ], { duration: 750, easing: EASE, fill: 'forwards' }));
+        cards.forEach(function (c, k) {
+          var j = k + 1;
+          anims.push(c.animate([
+            { transform: slot(j), opacity: 1 },
+            j === 1 ? { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 } : { transform: slot(j - 1), opacity: 0 }
+          ], { duration: 750, easing: EASE, fill: 'forwards' }));
+        });
+        setTimeout(function () {
+          swap();
+          /* keep the card on top until the new video has painted a frame, so there's no blank flash */
+          var v = vs[front], finished = false;
+          var finish = function () {
+            if (finished) return;
+            finished = true;
+            if (layer2) layer2.src = poster(ni + 1);
+            if (layer3) layer3.src = poster(ni + 2);
+            anims.forEach(function (a) { a.cancel(); });
+            deck.innerHTML = '';
+            mock.classList.remove('is-stacking');
+            busy = false;
+          };
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(finish); });
+          else v.addEventListener('playing', finish, { once: true });
+          setTimeout(finish, 700);
+        }, 770);
+      }, 1250);
+    };
     var next = function () {
+      if (busy) return;
       var ni = (cur + 1) % sites.length;
       var a = vs[front], b = vs[1 - front];
       if (!b.src || b.src.indexOf(sites[ni].s + '.mp4') === -1) load(b, ni);
       var go = function () {
-        var p = b.play();
-        if (p && p.catch) p.catch(function () {});
-        b.classList.add('is-on');
-        a.classList.remove('is-on');
-        a.classList.add('is-out');
-        urlEl.classList.add('is-swap');
-        setTimeout(function () { urlEl.textContent = sites[ni].u; urlEl.classList.remove('is-swap'); }, 300);
-        cur = ni; front = 1 - front;
-        setTimeout(function () { a.classList.remove('is-out'); a.pause(); load(a, (cur + 1) % sites.length); }, 1000);
+        stackUp(ni, function () {
+          if (b.currentTime > 0.05) { try { b.currentTime = 0; } catch (e) {} }
+          var p = b.play();
+          if (p && p.catch) p.catch(function () {});
+          b.classList.add('is-on');
+          a.classList.remove('is-on');
+          a.pause();
+          if (urlEl) urlEl.textContent = sites[ni].u;
+          cur = ni; front = 1 - front;
+          setTimeout(function () { load(a, (cur + 1) % sites.length); }, 300);
+        });
       };
       if (b.readyState >= 2) go(); else b.addEventListener('loadeddata', go, { once: true });
     };
@@ -178,7 +250,10 @@
         v.muted = true;
         v.addEventListener('ended', function () { if (v === vs[front]) next(); });
       });
+      vs[0].removeAttribute('autoplay');   /* so a reloaded video doesn't start playing hidden */
       load(vs[1], 1);
+      if (layer2) layer2.src = poster(1);   /* the layers behind preview what's next */
+      if (layer3) layer3.src = poster(2);
       if (hasIO) {
         new IntersectionObserver(function (en) {
           var v = vs[front];
